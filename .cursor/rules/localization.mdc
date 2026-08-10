@@ -1,0 +1,35 @@
+---
+description: English default + Spanish system locale; EN/ES string key parity
+alwaysApply: true
+---
+
+# Localization
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §12.
+
+## Locales
+
+- **English** = default (`res/values/`).
+- **Spanish** = `res/values-es/`.
+- Follow the **device locale** (no in-app language picker in v1).
+
+## Hard rules
+
+- No hardcoded user-facing strings (UI labels, snackbars, empty states, content descriptions, plurals).
+- Every key in EN must exist in ES and vice versa — update both files in the same change.
+- Seeded/catalog copy shipped with the app needs EN and ES counterparts too.
+- User-typed content (notes, custom names) is stored as-is, not auto-translated.
+- Prefer `stringResource` / `pluralStringResource` in Compose.
+
+```kotlin
+// BAD
+Text("Start workout")
+
+// GOOD
+Text(stringResource(R.string.action_start_workout))
+```
+
+## Done check
+
+Before finishing a UI slice: new/changed keys exist in both `values/strings.xml` and
+`values-es/strings.xml`, and Lint MissingTranslation / ExtraTranslation are clean.

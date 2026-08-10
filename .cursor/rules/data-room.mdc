@@ -1,0 +1,34 @@
+---
+description: Room, DataStore, mappers, and migration safety in the data layer
+globs: "**/data/**/*.kt"
+alwaysApply: false
+---
+
+# Data and Room
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §9.
+
+## Boundaries
+
+- `@Entity`, DAOs, Database, DataStore code stay in `data`.
+- Repository implementations live in `data` and implement domain interfaces.
+- Map Entity ↔ domain model in `data` mappers. Never leak Entities into `presentation` or `ui`.
+
+```kotlin
+// BAD — return Room entity to domain callers
+fun getEntry(id: Long): BodyWeightEntity
+
+// GOOD — return domain model
+fun getEntry(id: Long): BodyWeightEntry
+```
+
+## Migrations (hard rule)
+
+- Every schema change needs a Room `Migration` **and** a migration test.
+- Keep schema export enabled and committed.
+- **Never** use `fallbackToDestructiveMigration()` in release (wipes user data).
+- Offline-only app: a bad migration is total data loss — treat as highest severity.
+
+## I/O
+
+- Run DB/file work on `Dispatchers.IO` inside the data layer (or as called from use cases that expect suspending IO).

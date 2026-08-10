@@ -1,0 +1,40 @@
+---
+description: Coroutines, Result/Outcome, navigation, logging, docs sync, secrets
+alwaysApply: true
+---
+
+# Async, errors, navigation, logging, docs
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §6–8, §11–13.
+
+## Async
+
+- Coroutines only. No `GlobalScope`, raw threads, or RxJava.
+- ViewModels: `viewModelScope`.
+- DB/file: `Dispatchers.IO`. Heavy CPU: `Dispatchers.Default`.
+
+## Errors
+
+- Expected failures → domain `Result` / `Outcome`, not exceptions for control flow.
+- UI: short snackbar/dialog messages; never show stack traces.
+- Align with product action-feedback (start/finish workout, templates, weigh-in, deletes).
+
+## Navigation
+
+- Single root NavHost owns the back stack.
+- Typed routes with explicit arguments.
+- ViewModels emit navigation events; UI executes `NavController`. ViewModels do not hold `NavController`.
+
+## Logging
+
+- Release: warn/error only. Never log weights, notes, or other PII/workout content.
+
+## Docs sync
+
+- User-visible behaviour change → update `docs/PRODUCT_SPEC_V1.md` (or open questions) in the same change.
+- Refactors only → no spec edit.
+- Deferred ideas → `docs/FUTURE_RELEASES.md`; do not silently expand v1.
+
+## Out of agent scope
+
+- Final `applicationId`, keystores, signing secrets. Do not commit `.jks` or passwords.

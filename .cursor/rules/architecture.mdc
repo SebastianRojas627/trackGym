@@ -1,0 +1,46 @@
+---
+description: Layer boundaries, packages, DI, and vertical feature slices
+alwaysApply: true
+---
+
+# Architecture
+
+Follow [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Product behaviour: [docs/PRODUCT_SPEC_V1.md](docs/PRODUCT_SPEC_V1.md).
+
+## Layers (single app module)
+
+Dependency direction only:
+
+- `ui` → `presentation` → `domain`
+- `data` → `domain` (implements repository interfaces)
+
+Never: `ui`/`presentation` importing Room, DAOs, DataStore, or `data` types. Never: `domain` importing Android, Compose, or Room.
+
+## Placement
+
+- Compose screens/components/NavHost → `ui`
+- ViewModels, UiState, UiEvent → `presentation`
+- Models, repository interfaces, use cases, Outcome/Result → `domain`
+- Room/DataStore, repo impls, mappers → `data`
+
+## Use cases and DI
+
+- Non-trivial product flows → domain use cases (finish workout, apply template, trend/momentum, PR recompute).
+- Simple CRUD may use repositories from ViewModels.
+- Manual DI only: composition root (`AppContainer`) builds DB/repos/use cases; constructor-inject ViewModels. Do not construct Room inside a ViewModel or Composable.
+
+```kotlin
+// BAD
+@Composable fun Screen(dao: WorkoutDao) { ... }
+
+// GOOD
+@Composable fun Screen(vm: WorkoutViewModel) { ... }
+```
+
+## Feature workflow
+
+Vertical slice: domain (+ tests) → data → presentation → ui → quality gate. Do not build all UI first across features.
+
+Soft cap ~350–400 lines per file; split before piling on responsibilities.
+
+UI copy: English + Spanish string resources with key parity — see `localization.mdc`.

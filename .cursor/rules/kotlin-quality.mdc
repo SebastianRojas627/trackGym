@@ -1,0 +1,47 @@
+---
+description: ktlint, detekt, Android Lint, and readable Kotlin/Compose structure
+globs: "**/*.{kt,kts}"
+alwaysApply: false
+---
+
+# Kotlin and Compose quality
+
+Gate (once configured): `./gradlew spotlessCheck detekt lintDebug test`. Do not leave formatting or lint failures in finished work.
+
+## Style
+
+- Follow ktlint / Kotlin official style; do not invent project-specific formatting.
+- No wildcard imports.
+- Prefer explicit visibility; keep Compose screens thin.
+
+## Structure
+
+- No business rules in `@Composable` beyond trivial UI mapping (formatting, visibility).
+- Put rules in domain use cases; put state orchestration in ViewModels.
+- Split files that exceed ~350–400 lines.
+
+```kotlin
+// BAD — product rule inside Composable
+@Composable
+fun FinishButton(sets: List<SetUi>) {
+  val nonEmpty = sets.filter { it.reps != null }
+  // discard logic, PR checks, etc. here
+}
+
+// GOOD — call ViewModel / use case; copy from string resources (EN + ES)
+@Composable
+fun FinishButton(onFinish: () -> Unit) {
+  Button(onClick = onFinish) { Text(stringResource(R.string.action_finish)) }
+}
+```
+
+User-facing copy must use localized resources (English default, Spanish `values-es`). See
+`.cursor/rules/localization.mdc`.
+
+## Tools
+
+- **ktlint** (e.g. Spotless): format + style
+- **detekt**: complexity and code smells
+- **Android Lint**: Compose and API misuse, including MissingTranslation / ExtraTranslation
+
+Fix violations in the changed code; do not disable rules without a documented reason.

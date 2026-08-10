@@ -1,0 +1,47 @@
+---
+description: Pragmatic testing bar and Definition of Done
+alwaysApply: true
+---
+
+# Testing
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §10–12.
+
+## Required by change type
+
+| Change | Tests |
+|---|---|
+| New/changed domain logic or use case | Unit tests — **mandatory** |
+| Non-trivial ViewModel behaviour | ViewModel unit tests |
+| Entity, DAO, or schema change | Room in-memory and/or migration tests |
+| Critical user flows only | Compose UI tests (selective) |
+
+No hard coverage percentage. Skip UI tests for trivial wiring.
+
+## Fakes
+
+- Test domain and ViewModels against **fakes** of domain repository interfaces.
+- Put fakes under test sources (e.g. `src/test/.../fakes`).
+- Do **not** mock Room DAOs in domain unit tests.
+
+```kotlin
+// BAD — domain test depends on Room
+val dao = mockk<WorkoutDao>()
+
+// GOOD — fake the port
+class FakeWorkoutRepository : WorkoutRepository { ... }
+```
+
+## Definition of Done
+
+1. Matches [docs/PRODUCT_SPEC_V1.md](docs/PRODUCT_SPEC_V1.md) for the slice.
+2. Tests above that apply are present and passing.
+3. No layer violations.
+4. New/changed user-facing strings exist in both EN (`values`) and ES (`values-es`) with matching keys.
+5. When Gradle quality tools exist, run:
+
+```bash
+./gradlew spotlessCheck detekt lintDebug test
+```
+
+Include migration/androidTest tasks when schema work requires them.

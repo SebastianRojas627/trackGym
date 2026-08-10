@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if command -v mise >/dev/null 2>&1; then
+  # Detekt 1.23 cannot parse JDK 25+ version strings; pin the build to JDK 21.
+  JAVA_HOME="$(mise where java)"
+  export JAVA_HOME
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+
+echo "[pre-commit] spotlessApply + detekt + lintDebug (JAVA_HOME=${JAVA_HOME:-system})"
+./gradlew spotlessApply detekt lintDebug --quiet
+
+# Re-stage files rewritten by Spotless
+git add -u
+
+echo "[pre-commit] OK"

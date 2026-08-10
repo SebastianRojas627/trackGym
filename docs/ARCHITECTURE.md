@@ -8,6 +8,13 @@ Engineering conventions for the Android app. Product behaviour is defined in
 **Stack (locked):** Kotlin, Jetpack Compose, Room, DataStore, single app module, offline-only
 (no `INTERNET` permission). Locales: English (default) + Spanish (system-driven).
 
+**Toolchain notes (scaffolding):**
+
+- Gradle daemon JVM is pinned to **21** (`gradle/gradle-daemon-jvm.properties`); use `mise.toml`
+  (Java 21.0.2). Detekt 1.23 cannot run on JDK 25+.
+- AGP 9 built-in Kotlin + new DSL are temporarily disabled (`android.builtInKotlin=false`,
+  `android.newDsl=false`) so Room/KSP works. Revisit before AGP 10.
+
 ---
 
 ## 1. Purpose
@@ -252,6 +259,9 @@ Build **vertical slices**, not horizontal layers across the whole app:
    ```
 
    (Include `connectedDebugAndroidTest` or migration test tasks when schema work requires them.)
+
+   Local git hooks: see [CONTRIBUTING.md](CONTRIBUTING.md). `pre-commit` runs format + lint;
+   `pre-push` runs unit tests. Agents use one feature branch per slice and plain commit titles.
 
 5. EN and ES string (and plural) keys stay in parity; no new hardcoded user-facing copy.
 6. If user-visible behaviour changed, update `PRODUCT_SPEC_V1.md` or its open questions in the

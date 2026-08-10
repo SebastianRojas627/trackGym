@@ -1,0 +1,35 @@
+---
+description: Feature branches, plain commit titles, hooks, no --no-verify
+alwaysApply: true
+---
+
+# Git workflow for agents
+
+Details: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+## Branches
+
+- Start each feature on its **own branch** from up-to-date `master` (e.g. `feature/workout-logging`).
+- Do not mix unrelated features on one branch.
+
+## Before commit
+
+- Ensure hooks path is `.githooks` (`git config core.hooksPath .githooks`).
+- Do **not** use `--no-verify` / `--no-gpg-sign` unless a human explicitly requests it.
+- pre-commit runs format + lint; pre-push runs unit tests.
+
+## Commit message
+
+Plain title + concise bullets:
+
+```text
+Add template apply use case
+
+- Prefill exercises and set rows from template
+- Wire previous performance from any prior workout
+- Add domain unit tests for empty template edge case
+```
+
+- Title: imperative, no scope prefix, no trailing period.
+- Body: 2–5 bullets of what/why — not a file list dump.
+- Commit after the slice passes validation; include EN/ES string updates when UI copy changes.

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">TrackGym</string>
+    <string name="home_placeholder_title">TrackGym</string>
+    <string name="home_placeholder_body">Registro de entrenamiento sin conexión — base lista.</string>
+</resources>

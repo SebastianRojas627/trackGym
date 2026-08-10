@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if command -v mise >/dev/null 2>&1; then
+  JAVA_HOME="$(mise where java)"
+  export JAVA_HOME
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+
+echo "[pre-push] test (JAVA_HOME=${JAVA_HOME:-system})"
+./gradlew test --quiet
+
+echo "[pre-push] OK"

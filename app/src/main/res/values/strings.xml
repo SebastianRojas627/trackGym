@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">TrackGym</string>
+    <string name="home_placeholder_title">TrackGym</string>
+    <string name="home_placeholder_body">Offline training log — scaffolding ready.</string>
+</resources>
